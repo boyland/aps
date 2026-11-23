@@ -47,7 +47,8 @@ static void dump_farrow_functions(STATE* s, ostream& os) {
   ostream& oss = os;
   os << "\n";
 
-  synth_functions_states = synth_util::build_synth_function_states(s);
+  synth_functions_states = synth_util::build_synth_function_states(
+      s, /* include_field_assign_dependencies */ false);
   synth_completion_states = synth_util::build_synth_completion_states(s);
   bool needs_fixed_point = s->requires_circular_update_support;
 
@@ -267,157 +268,25 @@ static void emit_completion_argument(
   farrow_impl_ptr->dump_synth_instance(instance, os);
 }
 
-static void emit_synth_function_call(
-    ostream& os,
-    AUG_GRAPH* aug_graph,
-    INSTANCE* instance,
-    synth_util::SynthFunctionState* function_state) {
-  current_scope_block = synth_util::linearize_block(aug_graph, instance);
-  dumped_conditional_block_items.clear();
-  dumped_instances.clear();
-
-  os << indent() << "eval_" << function_state->fdecl_name << "(\n";
-  int saved_nesting = nesting_level;
-  nesting_level = std::max(nesting_level + 2, 2);
-  os << indent() << "node";
-
-  for (INSTANCE* source_instance : function_state->regular_dependencies) {
-    if (synth_util::should_skip_synth_dependency(source_instance)) {
-      continue;
-    }
-
-    INSTANCE* dependency_instance = NULL;
-    if (!synth_util::find_instance(
-            aug_graph,
-            aug_graph->lhs_decl,
-            source_instance->fibered_attr,
-            &dependency_instance)) {
-      fatal_error(
-          "failed to find completion dependency for %s in %s",
-          function_state->fdecl_name.c_str(),
-          aug_graph_name(aug_graph));
-    }
-    os << ",\n" << indent();
-    emit_completion_argument(os, aug_graph, dependency_instance);
-  }
-
-  nesting_level = saved_nesting;
-  os << "\n" << indent() << ");\n";
-}
-
-static void emit_completion_children(ostream& os, AUG_GRAPH* aug_graph) {
-  std::vector<Declaration> children;
-  for (int index = 0; index < aug_graph->instances.length; ++index) {
-    Declaration child = aug_graph->instances.array[index].node;
-    if (child == NULL || !DECL_IS_RHS(child) ||
-        std::find(children.begin(), children.end(), child) != children.end()) {
-      continue;
-    }
-    children.push_back(child);
-  }
-
-  for (Declaration child : children) {
-    PHY_GRAPH* child_graph = Declaration_info(child)->node_phy_graph;
-    synth_util::SynthCompletionState* child_state =
-        synth_util::find_synth_completion_state(
-            synth_completion_states, child_graph);
-    if (child_state == NULL) {
-      continue;
-    }
-
-    os << indent() << child_state->fdecl_name << "(\n";
-    int saved_nesting = nesting_level;
-    nesting_level = std::max(nesting_level + 2, 2);
-    os << indent() << "v_" << decl_name(child);
-
-    for (INSTANCE* inherited : child_state->inherited_inputs) {
-      INSTANCE* inherited_instance = NULL;
-      if (!synth_util::find_instance(
-              aug_graph, child, inherited->fibered_attr, &inherited_instance)) {
-        fatal_error(
-            "failed to find inherited completion input for %s in %s",
-            child_state->fdecl_name.c_str(),
-            aug_graph_name(aug_graph));
-      }
-      os << ",\n" << indent();
-      emit_completion_argument(os, aug_graph, inherited_instance);
-    }
-
-    nesting_level = saved_nesting;
-    os << "\n" << indent() << ");\n";
-  }
-}
-
-static void emit_completion_node_evaluations(
-    ostream& os,
-    AUG_GRAPH* aug_graph,
-    PHY_GRAPH* phylum_graph) {
-  for (int index = 0; index < aug_graph->instances.length; ++index) {
-    INSTANCE* instance = &aug_graph->instances.array[index];
-    if (instance->node != aug_graph->lhs_decl ||
-        !synth_util::instance_is_synthesized(instance) ||
-        synth_util::instance_is_pure_shared_info(instance)) {
-      continue;
-    }
-
-    synth_util::SynthFunctionState* function_state =
-        synth_util::find_phylum_synth_function_state(
-            synth_functions_states, phylum_graph, instance->fibered_attr);
-    if (function_state != NULL) {
-      emit_synth_function_call(os, aug_graph, instance, function_state);
-    }
-  }
-}
-
 static void dump_farrow_completion_functions(ostream& os) {
-  for (synth_util::SynthCompletionState* completion_state :
-       synth_completion_states) {
-    os << indent() << "def " << completion_state->fdecl_name << "("
-       << "node: T_" << decl_name(completion_state->phylum_graph->phylum);
-    for (INSTANCE* inherited : completion_state->inherited_inputs) {
-      os << ",\n" << indent(nesting_level + 1) << "v_"
-         << synth_util::instance_to_string(inherited, true) << ": ";
-      synth_util::dump_attribute_type(inherited, os);
-    }
-    os << ")";
-    os << "(implicit " << synth_util::LOOP_VAR
-       << ": Boolean, changed: AtomicBoolean): Unit = {\n";
-    ++nesting_level;
-    os << indent() << "node match {\n";
-    ++nesting_level;
-
-    for (AUG_GRAPH* aug_graph : completion_state->aug_graphs) {
-      current_aug_graph = aug_graph;
-      current_synth_functions_state = NULL;
-      emitting_completion = true;
-      current_blocks.push_back(
-          matcher_body(top_level_match_m(aug_graph->match_rule)));
-
-      os << indent() << "case "
-         << matcher_pat(top_level_match_m(aug_graph->match_rule))
-         << " => {\n";
-      ++nesting_level;
-
-      emit_completion_node_evaluations(
-          os, aug_graph, completion_state->phylum_graph);
-      emit_completion_children(os, aug_graph);
-
-      --nesting_level;
-      os << indent() << "}\n";
-      current_blocks.clear();
-      dumped_conditional_block_items.clear();
-      dumped_instances.clear();
-      emitting_completion = false;
-    }
-
-    os << indent()
-       << "case _ => throw new RuntimeException(\"failed pattern matching: \" "
-          "+ node)\n";
-    --nesting_level;
-    os << indent() << "}\n";
-    --nesting_level;
-    os << indent() << "}\n\n";
-  }
+  synth_util::dump_synth_completion_functions(
+      synth_completion_states, synth_functions_states, os,
+      [](AUG_GRAPH* aug_graph) {
+        current_aug_graph = aug_graph;
+        current_synth_functions_state = NULL;
+        emitting_completion = true;
+        current_blocks.push_back(
+            matcher_body(top_level_match_m(aug_graph->match_rule)));
+      },
+      []() {
+        current_blocks.clear();
+        dumped_conditional_block_items.clear();
+        dumped_instances.clear();
+        emitting_completion = false;
+      },
+      [](AUG_GRAPH* graph, INSTANCE* instance, ostream& output) {
+        emit_completion_argument(output, graph, instance);
+      });
 }
 
 class FarrowImpl : public SynthImplementation {
@@ -448,51 +317,7 @@ class FarrowImpl : public SynthImplementation {
       dump_farrow_functions(s, oss);
       dump_farrow_completion_functions(oss);
 
-      os << indent() << "override def finish() : Unit = {\n";
-      ++nesting_level;
-
-      synth_util::SynthCompletionState* start_completion =
-          synth_util::find_synth_completion_state(
-              synth_completion_states,
-              summary_graph_for(s, s->start_phylum));
-      if (start_completion == NULL) {
-        fatal_error(
-            "failed to find completion state for start phylum %s",
-            decl_name(s->start_phylum));
-      }
-
-      if (s->requires_fixed_point_loop) {
-        os << indent()
-           << "val completionChanged = new AtomicBoolean(true);\n";
-        os << indent() << "while (completionChanged.get) {\n";
-        ++nesting_level;
-        os << indent() << "completionChanged.set(false);\n";
-        os << indent() << "implicit val " << synth_util::LOOP_VAR
-           << ": Boolean = true;\n";
-        os << indent()
-           << "implicit val changed: AtomicBoolean = completionChanged;\n";
-      } else {
-        os << indent() << "implicit val " << synth_util::LOOP_VAR
-           << ": Boolean = false;\n";
-        os << indent()
-           << "implicit val changed: AtomicBoolean = new AtomicBoolean(false);\n";
-      }
-
-      os << indent() << "for (root <- t_" << decl_name(s->start_phylum)
-         << ".nodes if root.isRooted) {\n";
-      ++nesting_level;
-      os << indent() << start_completion->fdecl_name << "(root);\n";
-      --nesting_level;
-      os << indent() << "}\n";
-
-      if (s->requires_fixed_point_loop) {
-        --nesting_level;
-        os << indent() << "}\n";
-      }
-
-      os << indent() << "super.finish();\n";
-      --nesting_level;
-      os << indent() << "};\n";
+      synth_util::dump_synth_finish(s, synth_completion_states, os);
 
       synth_util::destroy_synth_function_states(synth_functions_states);
       synth_functions_states.clear();
@@ -618,20 +443,19 @@ class FarrowImpl : public SynthImplementation {
     }
   }
 
-  void dump_rhs_instance_helper(AUG_GRAPH* aug_graph, synth_util::BlockItem* item, INSTANCE* instance, ostream& o) {
+  bool dump_rhs_instance_helper(AUG_GRAPH* aug_graph, synth_util::BlockItem* item, INSTANCE* instance, ostream& o) {
     if (item == NULL) {
       if (include_comments) {
         o << "// " << instance << " is ready now.\n";
       }
-      return;
+      return false;
     }
 
     if (item->key == synth_util::KEY_BLOCK_ITEM_INSTANCE) {
       synth_util::BlockItemInstance* bi = reinterpret_cast<synth_util::BlockItemInstance*>(item);
 
       if (bi->instance != instance && bi->next != NULL) {
-        dump_rhs_instance_helper(aug_graph, bi->next, instance, o);
-        return;
+        return dump_rhs_instance_helper(aug_graph, bi->next, instance, o);
       }
 
       vector<std::set<Expression>> all_assignments = synth_util::make_instance_assignments(current_aug_graph, current_blocks);
@@ -665,7 +489,7 @@ class FarrowImpl : public SynthImplementation {
               o << ")";
             }
           }
-          return;
+          return true;
         }
       }
 
@@ -691,7 +515,7 @@ class FarrowImpl : public SynthImplementation {
           if (include_comments) {
             o << " /* local collection " << decl_name(attr) << ": no direct assignment, using initial */";
           }
-          return;
+          return true;
         }
       }
       print_instance(instance, stdout);
@@ -733,7 +557,7 @@ class FarrowImpl : public SynthImplementation {
           }
 
           vector<INSTANCE*> dumped_instanced_positive(dumped_instances);
-          dump_rhs_instance_helper(aug_graph, cond->next_positive, instance, o);
+          bool emitted_true = dump_rhs_instance_helper(aug_graph, cond->next_positive, instance, o);
           dumped_instances = dumped_instanced_positive;
 
           if (!visited_if_stmt) {
@@ -749,7 +573,7 @@ class FarrowImpl : public SynthImplementation {
           }
 
           vector<INSTANCE*> dumped_instanced_negative(dumped_instances);
-          dump_rhs_instance_helper(aug_graph, cond->next_negative, instance, o);
+          bool emitted_false = dump_rhs_instance_helper(aug_graph, cond->next_negative, instance, o);
           dumped_instances = dumped_instanced_negative;
 
           current_blocks.pop_back();
@@ -758,7 +582,7 @@ class FarrowImpl : public SynthImplementation {
             o << "\n";
             o << indent() << "}";
           }
-          break;
+          return !visited_if_stmt || emitted_true || emitted_false;
         }
         case KEYMatch: {
           Match m = (Match)cond->condition;
@@ -808,18 +632,20 @@ class FarrowImpl : public SynthImplementation {
             o << indent() << "}";
           }
 
-          break;
+          return true;
         }
         default:
           fatal_error("unhandled if statement type");
           break;
       }
     }
+    fatal_error("unhandled synthesized block item");
+    return false;
   }
 
   bool try_dump_funcall(Expression e, ostream& o) override { return synth_util::try_dump_funcall(e, current_aug_graph, this, o); }
 
-  void dump_synth_instance(INSTANCE* instance, ostream& o) {
+  bool dump_synth_instance(INSTANCE* instance, ostream& o) override {
     bool already_dumped = false;
     if (std::find(dumped_instances.begin(), dumped_instances.end(), instance) != dumped_instances.end()) {
       already_dumped = true;
@@ -850,7 +676,7 @@ class FarrowImpl : public SynthImplementation {
       }
 
       o << ")";
-      return;
+      return true;
     } else if (is_match_formal) {
       o << "v_" << synth_util::instance_to_string(
           instance,
@@ -863,11 +689,11 @@ class FarrowImpl : public SynthImplementation {
             emitting_completion ||
                 current_synth_functions_state->is_phylum_instance);
       } else {
-        dump_rhs_instance_helper(aug_graph, block, instance, o);
+        return dump_rhs_instance_helper(aug_graph, block, instance, o);
       }
     } else if (is_synthesized) {
       if (is_parent_instance) {
-        dump_rhs_instance_helper(aug_graph, block, instance, o);
+        return dump_rhs_instance_helper(aug_graph, block, instance, o);
       } else {
         for (auto it = synth_functions_states.begin(); it != synth_functions_states.end(); it++) {
           synth_util::SynthFunctionState* synth_function_state = *it;
@@ -896,7 +722,7 @@ class FarrowImpl : public SynthImplementation {
             nesting_level = saved_nesting;
 
             o << "\n" << indent() << ")";
-            return;
+            return true;
           }
         }
 
@@ -906,8 +732,9 @@ class FarrowImpl : public SynthImplementation {
         fatal_error("internal error: failed to find synth function for instance");
       }
     } else {
-      dump_rhs_instance_helper(aug_graph, block, instance, o);
+      return dump_rhs_instance_helper(aug_graph, block, instance, o);
     }
+    return true;
   }
 };
 
