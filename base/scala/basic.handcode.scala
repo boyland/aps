@@ -1356,10 +1356,10 @@ with C_STRING[String]
     v_l.charAt(v_l.length() - 1 - v_i);
   val v_position = f_position _;
   def f_position(v_x : Char, v_l : T_Result):T_Integer =
-    v_l.indexOf(v_l);
+    v_l.indexOf(v_x);
   val v_position_from_end = f_position_from_end _;
   def f_position_from_end(v_x : Char, v_l : T_Result):T_Integer =
-    v_l.reverse.indexOf(v_l);
+    v_l.reverse.indexOf(v_x);
   val v_subseq = f_subseq _;
   def f_subseq(v_l : T_Result, v_start : T_Integer, v_finish : T_Integer):T_Result =
     v_l.substring(v_start,v_finish);
