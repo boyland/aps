@@ -37,7 +37,7 @@ object basic_implicit {
   // val v_ash = f_ash _;
   // def f_ash(v_n : T_Integer, v_count : T_Integer):T_Integer;
   val v_odd = f_odd _;
-  def f_odd(v__29 : T_Integer):T_Boolean = ((v__29 & 1) == 0);
+  def f_odd(v__29 : T_Integer):T_Boolean = ((v__29 & 1) != 0);
 
   val t_Character = new M_CHARACTER("Character");
   type T_Character = Char;
