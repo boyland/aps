@@ -37,7 +37,7 @@ object basic_implicit {
   // val v_ash = f_ash _;
   // def f_ash(v_n : T_Integer, v_count : T_Integer):T_Integer;
   val v_odd = f_odd _;
-  def f_odd(v__29 : T_Integer):T_Boolean = ((v__29 & 1) == 0);
+  def f_odd(v__29 : T_Integer):T_Boolean = ((v__29 & 1) != 0);
 
   val t_Character = new M_CHARACTER("Character");
   type T_Character = Char;
@@ -1356,10 +1356,10 @@ with C_STRING[String]
     v_l.charAt(v_l.length() - 1 - v_i);
   val v_position = f_position _;
   def f_position(v_x : Char, v_l : T_Result):T_Integer =
-    v_l.indexOf(v_l);
+    v_l.indexOf(v_x);
   val v_position_from_end = f_position_from_end _;
   def f_position_from_end(v_x : Char, v_l : T_Result):T_Integer =
-    v_l.reverse.indexOf(v_l);
+    v_l.reverse.indexOf(v_x);
   val v_subseq = f_subseq _;
   def f_subseq(v_l : T_Result, v_start : T_Integer, v_finish : T_Integer):T_Result =
     v_l.substring(v_start,v_finish);

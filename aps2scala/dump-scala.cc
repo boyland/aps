@@ -441,10 +441,14 @@ static void dump_sequence_candidates(Pattern pattern, Expression value,
   os << indent() << "}";
 }
 
-void dump_sequence_for_close(ostream& os)
+void dump_sequence_for_close(const SequenceForPattern& patterns, ostream& os)
 {
   --nesting_level;
-  os << indent() << "}\n" << indent() << "case _ => {}\n";
+  os << indent() << "}\n";
+  if (patterns.elements.size() != 1 ||
+      Pattern_KEY(patterns.elements.front()) != KEYpattern_var) {
+    os << indent() << "case _ => {}\n";
+  }
   --nesting_level;
   os << indent() << "}\n";
   --nesting_level;
@@ -1850,10 +1854,9 @@ void dump_scala_Declaration(Declaration decl,ostream& oss)
       ++nesting_level;
 
       STATE *s = (STATE*)Declaration_info(decl)->analysis_state;
-      if ((static_scc_schedule || anc_analysis) && s != NULL)
-      {
-        activate_static_circular = s->loop_required;
-      }
+      activate_static_circular =
+        (static_scc_schedule || anc_analysis) && s != NULL &&
+        s->requires_circular_update_support;
 
       if (result_typeval != "") {
 	oss << indent() << "type T_" << rname << " = "
