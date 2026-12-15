@@ -1,4 +1,4 @@
-include ast.mk
+AST = bigger.aps
 
 LEXER = bigger.lex
 PARSER = bigger.y

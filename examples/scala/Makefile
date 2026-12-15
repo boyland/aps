@@ -1,6 +1,7 @@
 .DEFAULT_GOAL := all
 APSTOP = ../..
 AST ?= $(error Invoke the Scala build through the example Makefile)
+APS ?= $@.aps
 SCALAC = scalac -J-Xmx4g
 SCALA_RUNNER = scala
 JVMFLAGS = -J-Xss64m -J-Xmx16g
@@ -54,7 +55,7 @@ RUN_TARGETS = $(addsuffix .run,${RUNS})
 TEST_TARGETS = $(addsuffix .test,${RUNS})
 BUILD_NAMES = $(sort ${RUNS} $(basename $(filter %.aps,${AST} ${SHARED_SOURCES} $(wildcard *.aps))))
 
-MODULE_CONFIG ?= Makefile ast.mk scala/scala.mk
+MODULE_CONFIG ?= Makefile scala/scala.mk
 BUILD_CONFIG = ../scala/Makefile ../common.mk ${MODULE_CONFIG}
 
 .PHONY: ${RUN_CLASSES} ${RUN_TARGETS} ${TEST_TARGETS}

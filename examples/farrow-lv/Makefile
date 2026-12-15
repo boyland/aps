@@ -1,4 +1,4 @@
-include ast.mk
+AST = farrow-lv-tree.aps
 
 LEXER = farrow-lv.lex
 PARSER = farrow-lv.y

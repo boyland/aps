@@ -1,4 +1,4 @@
-include ast.mk
+AST = tiny.aps
 
 BACKENDS = scala
 

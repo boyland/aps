@@ -1,1 +1,0 @@
-AST = type-decl.aps

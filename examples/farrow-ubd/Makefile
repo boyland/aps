@@ -1,4 +1,4 @@
-include ast.mk
+AST = farrow-ubd-tree.aps
 
 LEXER = farrow-ubd.lex
 PARSER = farrow-ubd.y

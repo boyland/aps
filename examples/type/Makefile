@@ -1,2 +1,3 @@
-include ast.mk
+AST = type.aps
+
 include ../common.mk

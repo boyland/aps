@@ -1,4 +1,4 @@
-include ast.mk
+AST = nested-ubd-tree.aps
 
 LEXER = nested-ubd.lex
 PARSER = nested-ubd.y

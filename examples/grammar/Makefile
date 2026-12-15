@@ -1,4 +1,4 @@
-include ast.mk
+AST = grammar.aps
 
 LEXER = grammar.lex
 PARSER = grammar.y

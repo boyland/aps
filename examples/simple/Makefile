@@ -1,4 +1,4 @@
-include ast.mk
+AST = simple.aps
 
 LEXER = simple.lex
 PARSER = simple.y

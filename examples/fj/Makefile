@@ -1,2 +1,3 @@
-include ast.mk
+AST = FJ.aps
+
 include ../common.mk

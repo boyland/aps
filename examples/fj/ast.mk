@@ -1,1 +1,0 @@
-AST = FJ.aps

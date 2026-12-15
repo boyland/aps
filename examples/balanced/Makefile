@@ -1,2 +1,3 @@
-include ast.mk
+AST = balanced.aps
+
 include ../common.mk
