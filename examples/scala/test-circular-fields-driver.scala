@@ -8,9 +8,9 @@ object TestCircularFieldsDriver extends App {
 
   val testRoot = root.asInstanceOf[test.T_Root]
   val results = Seq(
-    test.v_feedback(testRoot),
-    test.v_demand(testRoot),
-    test.v_local_cycle(testRoot))
+    test.v_collection_read_result(testRoot),
+    test.v_field_read_result(testRoot),
+    test.v_self_cycle_result(testRoot))
 
   println("Results:")
   results.foreach(println)
