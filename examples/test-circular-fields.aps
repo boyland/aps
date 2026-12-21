@@ -3,35 +3,35 @@ with "tiny";
 module TEST_CIRCULAR_FIELDS[T :: var TINY[]] extends T begin
   type Biggest := MAX_LATTICE[Integer](0);
 
-  var circular collection feedback_phase : Biggest;
-  var circular collection demand_phase : Biggest;
+  var circular collection collection_read_phase : Biggest;
+  var circular collection field_read_phase : Biggest;
 
   phylum Object;
   constructor object() : Object;
 
-  circular attribute Object.feedback_value : Biggest;
-  circular attribute Object.demand_value : Biggest;
-  circular attribute Object.local_value : Biggest;
+  circular attribute Object.collection_read_value : Biggest;
+  circular attribute Object.field_read_value : Biggest;
+  circular attribute Object.self_cycle_value : Biggest;
 
-  attribute Root.feedback : Integer;
-  attribute Root.demand : Integer;
-  attribute Root.local_cycle : Integer;
+  attribute Root.collection_read_result : Integer;
+  attribute Root.field_read_result : Integer;
+  attribute Root.self_cycle_result : Integer;
 
-  pragma synthesized(feedback, demand, local_cycle);
+  pragma synthesized(collection_read_result, field_read_result, self_cycle_result);
 
   match ?r=root(?w) begin
     o : Object := object();
 
-    feedback_phase :> min(o.feedback_value + 1, 3);
-    o.feedback_value := feedback_phase;
-    r.feedback := feedback_phase;
+    collection_read_phase :> min(o.collection_read_value + 1, 3);
+    o.collection_read_value := collection_read_phase;
+    r.collection_read_result := collection_read_phase;
 
-    demand_phase :> min(o.demand_value + 1, 3);
-    o.demand_value := demand_phase;
-    r.demand := o.demand_value;
+    field_read_phase :> min(o.field_read_value + 1, 3);
+    o.field_read_value := field_read_phase;
+    r.field_read_result := o.field_read_value;
 
-    o.local_value := min(o.local_value + 1, 3);
-    r.local_cycle := o.local_value;
+    o.self_cycle_value := min(o.self_cycle_value + 1, 3);
+    r.self_cycle_result := o.self_cycle_value;
   end;
 
   match ?b=branch(?x,?y) begin
