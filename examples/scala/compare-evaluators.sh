@@ -118,6 +118,11 @@ if [ $# -gt 0 ]; then
 fi
 
 TESTS=(
+  "TestCircularFieldsDriver|tiny.program|$DEFAULT_EVALUATORS"
+  "TestForContributionsDriver|tiny.program|$DEFAULT_EVALUATORS"
+  "TestCollectionCombinerDriver|tiny.program|$DEFAULT_EVALUATORS"
+  "TestCaseSequenceFallbackDriver|tiny.program|$DEFAULT_EVALUATORS"
+  "TestFunctionFieldDriver|tiny.program|$DEFAULT_EVALUATORS"
   "BroadFiberCycleDriver|tiny.program|$DEFAULT_EVALUATORS"
   "BelowFiberCycleDriver|tiny.program|$DEFAULT_EVALUATORS"
   "BelowSingleFiberCycleDriver|tiny.program|$DEFAULT_EVALUATORS"

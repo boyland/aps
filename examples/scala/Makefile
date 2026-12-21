@@ -34,7 +34,8 @@ EVALUATOR_EXAMPLES = classic-binding first follow nullable test-coll \
 	below-fiber-cycle below-single-fiber-cycle local-fiber-cycle nested-cycles \
 	farrow-lv farrow-ubd farrow-ubd-fiber nested-ubd nested-ubd-fiber simple-snc \
 	simple-binding simple-binding1 simple-binding2 simple-binding3 bigger-binding test-for \
-	simple-snc-fiber
+	simple-snc-fiber test-circular-fields test-for-contributions \
+	test-collection-combiner test-case-sequence-fallback test-function-field
 SCALAGEN = ${AST_TREE_SCALAGEN} \
 	$(foreach example,${EVALUATOR_EXAMPLES},$(example).scala $(example).static.scala $(example).farrow.scala)
 
@@ -73,6 +74,11 @@ all : ${OUT}/simple_snc_implicit.class ${OUT}/SimpleSncDriver.class
 all : ${OUT}/simple_binding_implicit.class ${OUT}/SimpleBindingDriver.class
 all : SimpleBinding1Driver.class SimpleBinding2Driver.class SimpleBinding3Driver.class
 all : ${OUT}/simple_snc_fiber_implicit.class ${OUT}/SimpleSncFiberDriver.class
+all : ${OUT}/test_circular_fields_implicit.class ${OUT}/TestCircularFieldsDriver.class
+all : ${OUT}/test_for_contributions_implicit.class ${OUT}/TestForContributionsDriver.class
+all : ${OUT}/test_collection_combiner_implicit.class ${OUT}/TestCollectionCombinerDriver.class
+all : ${OUT}/test_case_sequence_fallback_implicit.class ${OUT}/TestCaseSequenceFallbackDriver.class
+all : ${OUT}/test_function_field_implicit.class ${OUT}/TestFunctionFieldDriver.class
 
 .PHONY: run
 
@@ -474,6 +480,41 @@ ${OUT}/test_nested_patterns_implicit.class : test-nested-patterns${IMPL_SUFFIX} 
 
 ${OUT}/TestNestedPatternsDriver.class : ${OUT}/test_nested_patterns_implicit.class ${OUT}/TinyParser.class test-nested-patterns-driver.scala
 	${SCALAC} ${SCALACFLAGS} test-nested-patterns-driver.scala
+
+${OUT}/test_circular_fields_implicit.class : test-circular-fields${IMPL_SUFFIX} ${OUT}/tiny_implicit.class
+	${SCALAC} ${SCALACFLAGS} $<
+	@touch $@
+
+${OUT}/TestCircularFieldsDriver.class : ${OUT}/test_circular_fields_implicit.class test-circular-fields-driver.scala
+	${SCALAC} ${SCALACFLAGS} test-circular-fields-driver.scala
+
+${OUT}/test_for_contributions_implicit.class : test-for-contributions${IMPL_SUFFIX} ${OUT}/tiny_implicit.class
+	${SCALAC} ${SCALACFLAGS} $<
+	@touch $@
+
+${OUT}/TestForContributionsDriver.class : ${OUT}/test_for_contributions_implicit.class test-for-contributions-driver.scala
+	${SCALAC} ${SCALACFLAGS} test-for-contributions-driver.scala
+
+${OUT}/test_collection_combiner_implicit.class : test-collection-combiner${IMPL_SUFFIX} ${OUT}/tiny_implicit.class
+	${SCALAC} ${SCALACFLAGS} $<
+	@touch $@
+
+${OUT}/TestCollectionCombinerDriver.class : ${OUT}/test_collection_combiner_implicit.class test-collection-combiner-driver.scala
+	${SCALAC} ${SCALACFLAGS} test-collection-combiner-driver.scala
+
+${OUT}/test_case_sequence_fallback_implicit.class : test-case-sequence-fallback${IMPL_SUFFIX} ${OUT}/tiny_implicit.class
+	${SCALAC} ${SCALACFLAGS} $<
+	@touch $@
+
+${OUT}/TestCaseSequenceFallbackDriver.class : ${OUT}/test_case_sequence_fallback_implicit.class test-case-sequence-fallback-driver.scala
+	${SCALAC} ${SCALACFLAGS} test-case-sequence-fallback-driver.scala
+
+${OUT}/test_function_field_implicit.class : test-function-field${IMPL_SUFFIX} ${OUT}/tiny_implicit.class
+	${SCALAC} ${SCALACFLAGS} $<
+	@touch $@
+
+${OUT}/TestFunctionFieldDriver.class : ${OUT}/test_function_field_implicit.class test-function-field-driver.scala
+	${SCALAC} ${SCALACFLAGS} test-function-field-driver.scala
 
 .PHONY: SimpleBinding1Driver.run SimpleBinding2Driver.run SimpleBinding3Driver.run
 
