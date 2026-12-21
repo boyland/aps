@@ -1,0 +1,24 @@
+with "tiny";
+
+module TEST_COLLECTION_COMBINER[T :: var TINY[]] extends T begin
+  type Biggest := MAX_LATTICE[Integer](0);
+
+  collection attribute Root.integer_sum : Integer :> 0, (+);
+  collection attribute Root.override_sum : Biggest :> 0, (+);
+
+  pragma synthesized(integer_sum, override_sum);
+
+  match ?r=root(?w) begin
+    r.integer_sum :> 3;
+    r.integer_sum :> 9;
+
+    r.override_sum :> 3;
+    r.override_sum :> 9;
+  end;
+
+  match ?b=branch(?x,?y) begin
+  end;
+
+  match ?l=leaf(?n) begin
+  end;
+end;

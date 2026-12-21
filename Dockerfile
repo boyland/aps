@@ -3,7 +3,7 @@ FROM alpine:3.17 AS base
 LABEL maintainer="boyland@uwm.edu"
 LABEL version="1.0.0"
 
-ARG SCALA_VERSION="2.12.13"
+ARG SCALA_VERSION="2.13.18"
 ARG BISON_VERSION="3.5.1"
 ARG CLASSHOME="/usr/local"
 
@@ -14,7 +14,7 @@ RUN apk add --no-cache bash make flex gcompat gcc g++ openjdk11 build-base m4 gi
   && apk add --no-cache --virtual=build-dependencies wget ca-certificates
 
 # Download Scala
-RUN wget -q "https://downloads.lightbend.com/scala/${SCALA_VERSION}/scala-${SCALA_VERSION}.tgz" -O - | gunzip | tar x
+RUN wget -q "https://github.com/scala/scala/releases/download/v${SCALA_VERSION}/scala-${SCALA_VERSION}.tgz" -O - | gunzip | tar x
 
 ENV SCALAHOME="/usr/lib/scala-$SCALA_VERSION"
 ENV PATH="$SCALAHOME/bin:$PATH"
