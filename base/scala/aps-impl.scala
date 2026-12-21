@@ -352,7 +352,9 @@ extends Module("Attribute " + name)
   }
 
   def get(n : Any) : ValueType = {
-    checkNode(n.asInstanceOf[NodeType]).get;
+    val evaluation = checkNode(n.asInstanceOf[NodeType]);
+    evaluationStarted = true;
+    evaluation.get;
   }
   
   def createEvaluation(anchor : NodeType) : Evaluation[NodeType,ValueType] = {
