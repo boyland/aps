@@ -1,0 +1,30 @@
+with "tiny";
+
+module TEST_CASE_SEQUENCE_FALLBACK[T :: var TINY[]] extends T begin
+  type Integers := SET[Integer];
+
+  attribute Root.result : Integer;
+
+  pragma synthesized(result);
+
+  match ?r=root(?w) begin
+    values : Integers := {};
+
+    case values begin
+      match Integers${?x,...} begin
+        r.result := x;
+      end;
+      match Integers${} begin
+        r.result := 42;
+      end;
+    else
+      r.result := -1;
+    end;
+  end;
+
+  match ?b=branch(?x,?y) begin
+  end;
+
+  match ?l=leaf(?n) begin
+  end;
+end;

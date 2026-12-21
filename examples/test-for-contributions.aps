@@ -1,0 +1,61 @@
+with "tiny";
+
+module TEST_FOR_CONTRIBUTIONS[T :: var TINY[]] extends T begin
+  type Biggest := MAX_LATTICE[Integer](-1000);
+  type FieldBiggest := MAX_LATTICE[Integer](0);
+
+  type Integers := SET[Integer];
+  type Numbers := BAG[Integer];
+
+  phylum Object;
+  constructor object() : Object;
+
+  collection attribute Object.value : FieldBiggest;
+
+  collection attribute Root.empty_loop : Biggest;
+  collection attribute Root.independent_loops : Numbers;
+  attribute Root.field_result : Integer;
+
+  pragma synthesized(empty_loop, independent_loops, field_result);
+
+  match ?r=root(?w) begin
+    empty_values : Integers := {};
+
+    r.empty_loop :> 42;
+    for empty_values begin
+      match {...,?x,...} begin
+        r.empty_loop :> x;
+      end;
+    end;
+
+    first_values : Integers := {1,2};
+    second_values : Integers := {3,4};
+
+    for first_values begin
+      match {...,?x,...} begin
+        r.independent_loops :> {x};
+      end;
+    end;
+    for second_values begin
+      match {...,?y,...} begin
+        r.independent_loops :> {y};
+      end;
+    end;
+
+    o : Object := object();
+    field_values : Integers := {3,9};
+
+    for field_values begin
+      match {...,?x,...} begin
+        o.value :> x;
+      end;
+    end;
+    r.field_result := o.value;
+  end;
+
+  match ?b=branch(?x,?y) begin
+  end;
+
+  match ?l=leaf(?n) begin
+  end;
+end;

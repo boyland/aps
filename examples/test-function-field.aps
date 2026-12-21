@@ -1,0 +1,29 @@
+with "tiny";
+
+module TEST_FUNCTION_FIELD[T :: var TINY[]] extends T begin
+  phylum Object;
+  constructor object() : Object;
+
+  type Ref := remote Object;
+
+  collection attribute Object.value : Integer :> 0, (+);
+
+  attribute Root.answer : Integer;
+
+  pragma synthesized(answer);
+
+  function identity(x : Ref) : Ref := x;
+
+  match ?r=root(?w) begin
+    o : Object := object();
+
+    identity(o).value :> 42;
+    r.answer := o.value;
+  end;
+
+  match ?b=branch(?x,?y) begin
+  end;
+
+  match ?l=leaf(?n) begin
+  end;
+end;
