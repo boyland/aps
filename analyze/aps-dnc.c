@@ -1656,11 +1656,12 @@ static void *get_edges(void *vaug_graph, void *node) {
 	  sink.modifier = NO_MODIFIER;
 	  for (m=first_Match(some_case_stmt_matchers(decl)); m; m=MATCH_NEXT(m)) {
 	    Expression test = Match_info(m)->match_test;
+	    CONDITION *match_cond = &Match_info(m)->match_cond;
 	    sink.attr = (Declaration)m;
-	    record_condition_dependencies(&sink,cond,aug_graph);
+	    record_condition_dependencies(&sink,match_cond,aug_graph);
 
 	    for (; test != 0; test = Expression_info(test)->next_expr) {
-	      record_expression_dependencies(&sink,cond,control_dependency,
+	      record_expression_dependencies(&sink,match_cond,control_dependency,
 					     NO_MODIFIER, test, aug_graph);
 	    }
 	  }
