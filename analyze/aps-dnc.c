@@ -1455,7 +1455,7 @@ static void record_lhs_dependencies(Expression lhs, CONDITION *cond,
 	record_condition_dependencies(&sink,cond,aug_graph);
       } else if ((fdecl = local_call_p(lhs)) != NULL) {     
 	if (!decl_is_circular(fdecl)) new_kind |= DEPENDENCY_MAYBE_SIMPLE; else new_kind = kind;
-	Declaration result = some_function_decl_result(decl);
+	Declaration result = some_function_decl_result(fdecl);
 	Declaration proxy = Expression_info(lhs)->funcall_proxy;
 	if (mod == NO_MODIFIER) {
 	  aps_error(lhs,"How can we assign the result of a function?");
