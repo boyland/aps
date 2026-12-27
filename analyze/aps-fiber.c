@@ -2747,6 +2747,15 @@ NODESET link_expr_lhs(Expression e, NODESET ns) {
           return uset_to_nodeset(uset);
         }
       }
+    } else if ((fdecl = local_call_p(e)) != NULL) {
+      Expression arg;
+      Declaration result = some_function_decl_result(fdecl);
+      for (arg = first_Actual(funcall_actuals(e)); arg;
+           arg = Expression_info(arg)->next_expr) {
+        Declaration formal = function_actual_formal(fdecl,arg,e);
+        link_expr_rhs(arg, set_of_node(get_node_decl(formal)+1));
+      }
+      return set_of_node(get_node_decl(result)+1);
     } else {
       aps_error(e, "wrong: not a proper funcall to add edges.");
       return EMPTY_NODESET;
