@@ -320,6 +320,7 @@ extends Module("Attribute " + name)
   }
     
   override def finish() : Unit = {
+	evaluationStarted = true;
     if (!isComplete) {
       // We only demand values of rooted trees
       // Otherwise "garbage" trees will cause problems 
