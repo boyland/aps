@@ -320,7 +320,7 @@ extends Module("Attribute " + name)
   }
     
   override def finish() : Unit = {
-	evaluationStarted = true;
+    evaluationStarted = true;
     if (!isComplete) {
       // We only demand values of rooted trees
       // Otherwise "garbage" trees will cause problems 
@@ -353,9 +353,7 @@ extends Module("Attribute " + name)
   }
 
   def get(n : Any) : ValueType = {
-    val evaluation = checkNode(n.asInstanceOf[NodeType]);
-    evaluationStarted = true;
-    evaluation.get;
+    checkNode(n.asInstanceOf[NodeType]).get;
   }
   
   def createEvaluation(anchor : NodeType) : Evaluation[NodeType,ValueType] = {
